@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Mood Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+<h1>🎬 Movie Mood Recommender</h1>
+
+<form method="POST">
+    <input 
+        type="text"
+        id="moodInput"
+        name="mood"
+        placeholder="Enter your mood (e.g. feel good, thriller, dark)"
+        required
+    >
+
+    <input type="number" name="min_rating" step="0.1"
+           placeholder="Min rating (e.g. 7)">
+
+    <input type="number" name="start_year"
+           placeholder="From year (e.g. 2000)">
+
+    <input type="number" name="end_year"
+           placeholder="To year (e.g. 2023)">
+
+    <button type="submit">Recommend</button>
+    <!-- <button type="button" id="clearBtn" style="display:none;">Clear</button> -->
+</form>
+
+<div id="loading" style="display:none; margin-bottom:15px;">
+    🔄 Finding movies for your mood...
+</div>
+
+{% if recommendations is not none %}
+<h2 id="results-heading">Recommended Movies</h2>
+
+<div id="results">
+    {% for _, row in recommendations.iterrows() %}
+        <div class="movie">
+            <strong>{{ row.title }}</strong><br>
+            Year: {{ row.year }} |
+            Rating: {{ row.vote_average }}<br>
+            Genres: {{ row.genres_clean }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if recommendations is not none %}
+<form method="GET">
+    <input type="hidden" name="mood" value="{{ mood }}">
+    <input type="hidden" name="page" value="{{ page + 1 }}">
+    <button type="submit">Next</button>
+</form>
+{% endif %}
+
+</div>
+
+<script>
+const form = document.querySelector("form");
+const loading = document.getElementById("loading");
+const button = form.querySelector("button[type='submit']");
+const clearBtn = document.getElementById("clearBtn");
+const moodInput = document.getElementById("moodInput");
+const results = document.getElementById("results");
+const heading = document.getElementById("results-heading");
+
+form.addEventListener("submit", () => {
+    loading.style.display = "block";
+    button.disabled = true;
+    button.innerText = "Recommending...";
+});
+
+if (results) {
+    clearBtn.style.display = "inline-block";
+}
+
+clearBtn.addEventListener("click", () => {
+    moodInput.value = "";
+    if (results) results.style.display = "none";
+    if (heading) heading.style.display = "none";
+    clearBtn.style.display = "none";
+});
+</script>
+
+</body>
+</html>

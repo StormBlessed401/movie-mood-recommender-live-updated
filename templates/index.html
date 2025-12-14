@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mood Based Movie Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <header>
+        <h1>🎬 Movie Mood Recommender</h1>
+        <p class="subtitle">
+            Discover movies that match your mood, preferences, and time period
+        </p>
+    </header>
+
+    <!-- Search Card -->
+    <section class="card">
+        <form method="POST" class="search-form">
+            <input 
+                type="text"
+                id="moodInput"
+                name="mood"
+                placeholder="Describe your mood (thriller, dark, feel-good...)"
+                required
+            >
+
+            <div class="filters">
+                <input type="number" name="min_rating" step="0.1"
+                       placeholder="Min rating (e.g. 7)">
+
+                <input type="number" name="start_year"
+                       placeholder="From year">
+
+                <input type="number" name="end_year"
+                       placeholder="To year">
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Recommend Movies
+            </button>
+        </form>
+
+        <div id="loading" class="loading">
+            🔄 Finding movies for your mood...
+        </div>
+    </section>
+
+    <!-- Results -->
+    {% if recommendations is not none %}
+    <section class="results-section">
+        <h2>Recommended Movies</h2>
+
+        <div class="results-grid">
+            {% for _, row in recommendations.iterrows() %}
+                <div class="movie-card">
+                    <h3>{{ row.title }}</h3>
+                    <p class="meta">
+                        {{ row.year }} • ⭐ {{ row.vote_average }}
+                    </p>
+                    <p class="genres">
+                        {{ row.genres_clean }}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="GET" class="pagination">
+            <input type="hidden" name="mood" value="{{ mood }}">
+            <input type="hidden" name="page" value="{{ page + 1 }}">
+            <button type="submit" class="secondary-btn">Next</button>
+        </form>
+    </section>
+    {% endif %}
+
+</div>
+
+<script>
+const form = document.querySelector(".search-form");
+const loading = document.getElementById("loading");
+const button = document.querySelector(".primary-btn");
+
+form.addEventListener("submit", () => {
+    loading.style.display = "block";
+    button.disabled = true;
+    button.innerText = "Recommending...";
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+env/
+venv/
+moodenv/
+
+# Large datasets
+Datasets/
+*.zip
+
+# Model artifacts (OPTIONAL)
+# Uncomment if too large
+
+
+# OS files
+.DS_Store
